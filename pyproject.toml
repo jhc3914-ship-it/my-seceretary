@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tg-github-ai-agents"
+version = "0.1.0"
+description = "Three AI agents powered by Telegram Bot API and GitHub REST API (zero external dependencies)."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+tg-gh-agents = "tg_gh_agents.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

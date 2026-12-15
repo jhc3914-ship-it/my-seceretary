@@ -1,0 +1,38 @@
+name: Daily Weather Agent
+
+on:
+  schedule:
+    # Runs daily at 08:00 KST (23:00 UTC)
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+    inputs:
+      city:
+        description: "City name (e.g. Seoul, 부산)"
+        required: false
+        default: ""
+
+jobs:
+  send-weather:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Weather Agent
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WEATHER_CITY: ${{ secrets.WEATHER_CITY || 'Seoul' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -n "${{ github.event.inputs.city }}" ]; then
+            python main.py weather --city "${{ github.event.inputs.city }}"
+          else
+            python main.py weather
+          fi
